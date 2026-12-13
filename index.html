@@ -292,53 +292,6 @@
       return dilated;
     }
 
-    function flood(wall, w, h, sx, sy) {
-      const mask = new Uint8Array(w * h);
-      let count = 0;
-      const stack = [sx, sy];
-      while (stack.length) {
-        const y = stack.pop();
-        let x = stack.pop();
-        let i = y * w + x;
-        if (mask[i] || wall[i]) continue;
-        while (x > 0 && !wall[i - 1] && !mask[i - 1]) {
-          x -= 1;
-          i -= 1;
-        }
-        let above = false;
-        let below = false;
-        while (x < w && !wall[i] && !mask[i]) {
-          mask[i] = 1;
-          count += 1;
-          if (y > 0) {
-            const up = i - w;
-            if (!wall[up] && !mask[up]) {
-              if (!above) {
-                stack.push(x, y - 1);
-                above = true;
-              }
-            } else {
-              above = false;
-            }
-          }
-          if (y + 1 < h) {
-            const down = i + w;
-            if (!wall[down] && !mask[down]) {
-              if (!below) {
-                stack.push(x, y + 1);
-                below = true;
-              }
-            } else {
-              below = false;
-            }
-          }
-          x += 1;
-          i += 1;
-        }
-      }
-      return { mask, count };
-    }
-
     function findOpen(w, h, x, y, radius, accept) {
       x = Math.max(0, Math.min(w - 1, Math.round(x)));
       y = Math.max(0, Math.min(h - 1, Math.round(y)));
@@ -386,25 +339,305 @@
       page.maskCtx.putImageData(img, 0, 0);
     }
 
+    // A finger cannot stay inside a scale, a yarn stripe, or a petal. Those
+    // narrow cells join their neighbors, while a wide part (head, body, tail,
+    // bone) stays its own coloring area. The ink lines are not part of any area.
+    function buildGroups(wall, w, h) {
+      const n = w * h;
+      const sliverR = 16;
+      const narrowR = 22;
+      const narrowArea = 5000;
+      const linkGap = 20;
+      const minTouch = 10;
+      const tiny = 40;
+
+      const dist = new Uint16Array(n);
+      dist.fill(65535);
+      const queue = new Int32Array(n);
+      let head = 0;
+      let tail = 0;
+      for (let i = 0; i < n; i++) {
+        if (!wall[i]) continue;
+        dist[i] = 0;
+        queue[tail++] = i;
+      }
+      while (head < tail) {
+        const i = queue[head++];
+        const next = dist[i] + 1;
+        const x = i % w;
+        const y = (i - x) / w;
+        for (let dy = -1; dy <= 1; dy++) {
+          const yy = y + dy;
+          if (yy < 0 || yy >= h) continue;
+          const row = yy * w;
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            const xx = x + dx;
+            if (xx < 0 || xx >= w) continue;
+            const j = row + xx;
+            if (dist[j] > next) {
+              dist[j] = next;
+              queue[tail++] = j;
+            }
+          }
+        }
+      }
+
+      const labels = new Uint16Array(n);
+      const areas = [0];
+      const maxr = [0];
+      const touches = [false];
+      let regions = 0;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (wall[y * w + x] || labels[y * w + x]) continue;
+          regions += 1;
+          const id = regions;
+          areas.push(0);
+          maxr.push(0);
+          touches.push(false);
+          const stack = [x, y];
+          while (stack.length) {
+            const y0 = stack.pop();
+            let x0 = stack.pop();
+            let i0 = y0 * w + x0;
+            if (labels[i0] || wall[i0]) continue;
+            while (x0 > 0 && !wall[i0 - 1] && !labels[i0 - 1]) {
+              x0 -= 1;
+              i0 -= 1;
+            }
+            let above = false;
+            let below = false;
+            while (x0 < w && !wall[i0] && !labels[i0]) {
+              labels[i0] = id;
+              areas[id] += 1;
+              if (dist[i0] > maxr[id]) maxr[id] = dist[i0];
+              if (x0 === 0 || y0 === 0 || x0 === w - 1 || y0 === h - 1) touches[id] = true;
+              if (y0 > 0) {
+                const up = i0 - w;
+                if (!wall[up] && !labels[up]) {
+                  if (!above) {
+                    stack.push(x0, y0 - 1);
+                    above = true;
+                  }
+                } else {
+                  above = false;
+                }
+              }
+              if (y0 + 1 < h) {
+                const down = i0 + w;
+                if (!wall[down] && !labels[down]) {
+                  if (!below) {
+                    stack.push(x0, y0 + 1);
+                    below = true;
+                  }
+                } else {
+                  below = false;
+                }
+              }
+              x0 += 1;
+              i0 += 1;
+            }
+          }
+        }
+      }
+
+      let paper = 0;
+      for (let i = 1; i <= regions; i++) {
+        if (touches[i]) {
+          paper = i;
+          break;
+        }
+      }
+
+      const acc = new Map();
+      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          const a = labels[row + x];
+          if (!a || a === paper || wall[row + x] || areas[a] < tiny) continue;
+          for (let d = 0; d < 4; d++) {
+            const dx = dirs[d][0];
+            const dy = dirs[d][1];
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h || !wall[ny * w + nx]) continue;
+            let hit = 0;
+            for (let step = 1; step <= linkGap; step++) {
+              const xx = x + dx * step;
+              const yy = y + dy * step;
+              if (xx < 0 || yy < 0 || xx >= w || yy >= h) break;
+              const j = yy * w + xx;
+              if (wall[j]) continue;
+              hit = labels[j];
+              break;
+            }
+            if (!hit || hit === a) continue;
+            const key = a < hit ? a * 65536 + hit : hit * 65536 + a;
+            acc.set(key, (acc.get(key) || 0) + 1);
+          }
+        }
+      }
+
+      const neigh = Array.from({ length: regions + 1 }, () => []);
+      acc.forEach((count, key) => {
+        if (count < minTouch) return;
+        const a = (key / 65536) | 0;
+        const b = key - a * 65536;
+        neigh[a].push(b, count);
+        neigh[b].push(a, count);
+      });
+
+      const kind = new Array(regions + 1);
+      for (let i = 1; i <= regions; i++) {
+        if (i === paper) kind[i] = "paper";
+        else if (areas[i] < tiny) kind[i] = "crumb";
+        else if (maxr[i] < sliverR || (maxr[i] < narrowR && areas[i] < narrowArea)) kind[i] = "sliver";
+        else kind[i] = "part";
+      }
+
+      const parent = new Array(regions + 1);
+      for (let i = 0; i <= regions; i++) parent[i] = i;
+      function find(a) {
+        while (parent[a] !== a) {
+          parent[a] = parent[parent[a]];
+          a = parent[a];
+        }
+        return a;
+      }
+      function union(a, b) {
+        a = find(a);
+        b = find(b);
+        if (a !== b) parent[b] = a;
+      }
+      for (let i = 1; i <= regions; i++) {
+        if (kind[i] !== "sliver") continue;
+        const list = neigh[i];
+        for (let k = 0; k < list.length; k += 2) {
+          const other = list[k];
+          if (other > i && kind[other] === "sliver") union(i, other);
+        }
+      }
+
+      const comps = new Map();
+      for (let i = 1; i <= regions; i++) {
+        if (kind[i] !== "sliver") continue;
+        const root = find(i);
+        let members = comps.get(root);
+        if (!members) {
+          members = [];
+          comps.set(root, members);
+        }
+        members.push(i);
+      }
+
+      const groupOf = new Array(regions + 1).fill(0);
+      for (let i = 1; i <= regions; i++) {
+        if (kind[i] === "part") groupOf[i] = i;
+      }
+      if (paper) groupOf[paper] = paper;
+
+      function considerPocket(members) {
+        let area = 0;
+        for (let m = 0; m < members.length; m++) area += areas[members[m]];
+        if (area >= 8000) return 0;
+        const memberSet = new Set(members);
+        const hostCount = new Map();
+        let paperCount = 0;
+        let otherCount = 0;
+        for (let m = 0; m < members.length; m++) {
+          const list = neigh[members[m]];
+          for (let k = 0; k < list.length; k += 2) {
+            const other = list[k];
+            const count = list[k + 1];
+            if (memberSet.has(other)) continue;
+            if (other === paper) paperCount += count;
+            else if (kind[other] === "part") {
+              hostCount.set(other, (hostCount.get(other) || 0) + count);
+              otherCount += count;
+            } else {
+              otherCount += count;
+            }
+          }
+        }
+        const total = paperCount + otherCount;
+        if (hostCount.size === 0 || total === 0) return 0;
+        if (paperCount / total >= 0.12) return 0;
+        let best = 0;
+        let bestCount = -1;
+        let bestArea = -1;
+        hostCount.forEach((count, region) => {
+          if (count > bestCount || (count === bestCount && areas[region] > bestArea)) {
+            best = region;
+            bestCount = count;
+            bestArea = areas[region];
+          }
+        });
+        if (otherCount && bestCount / otherCount > 0.75 && areas[best] > area) return best;
+        return 0;
+      }
+
+      comps.forEach((members, root) => {
+        let area = 0;
+        for (let m = 0; m < members.length; m++) area += areas[members[m]];
+        const host = area < 4500 ? considerPocket(members) : 0;
+        const target = host || root;
+        for (let m = 0; m < members.length; m++) groupOf[members[m]] = target;
+      });
+
+      for (let i = 1; i <= regions; i++) {
+        if (kind[i] !== "part" || maxr[i] >= 22 || areas[i] >= 8000) continue;
+        const host = considerPocket([i]);
+        if (host) groupOf[i] = host;
+      }
+
+      for (let i = 1; i <= regions; i++) {
+        if (kind[i] !== "crumb") continue;
+        const list = neigh[i];
+        let best = 0;
+        let bestCount = 0;
+        for (let k = 0; k < list.length; k += 2) {
+          const other = list[k];
+          const count = list[k + 1];
+          if (other === paper || !groupOf[other]) continue;
+          if (count > bestCount) {
+            best = other;
+            bestCount = count;
+          }
+        }
+        groupOf[i] = best ? groupOf[best] : 0;
+      }
+
+      const group = new Uint16Array(n);
+      for (let i = 0; i < n; i++) {
+        const id = labels[i];
+        if (id) group[i] = groupOf[id] || 0;
+      }
+      return { group: group, paper: paper };
+    }
+
     function selectAt(page, x, y) {
       const w = page.w;
       const h = page.h;
-      const near = findOpen(w, h, x, y, 36, (px, py) => !page.wall[py * w + px]);
+      const near = findOpen(w, h, x, y, 36, (px, py) => page.group[py * w + px] > 0);
       if (!near) return false;
-      if (page.mask && page.mask[near[1] * w + near[0]]) return true;
-      let chosen = flood(page.wall, w, h, near[0], near[1]);
-      if (chosen.count > w * h * 0.35) {
-        const altPoint = findOpen(w, h, x, y, 80, (px, py) => {
-          const i = py * w + px;
-          return !page.wall[i] && !chosen.mask[i];
+      let gid = page.group[near[1] * w + near[0]];
+      if (page.mask && page.groupId === gid) return true;
+      if (gid === page.paperGroup) {
+        const alt = findOpen(w, h, x, y, 80, (px, py) => {
+          const g = page.group[py * w + px];
+          return g > 0 && g !== page.paperGroup;
         });
-        if (altPoint) {
-          const alt = flood(page.wall, w, h, altPoint[0], altPoint[1]);
-          if (alt.count >= 40 && alt.count < chosen.count) chosen = alt;
-        }
+        if (alt) gid = page.group[alt[1] * w + alt[0]];
       }
-      if (chosen.count < 40) return false;
-      applyMask(page, chosen.mask);
+      const mask = new Uint8Array(w * h);
+      const src = page.group;
+      for (let i = 0; i < src.length; i++) {
+        if (src[i] === gid) mask[i] = 1;
+      }
+      applyMask(page, mask);
+      page.groupId = gid;
       return true;
     }
 
@@ -537,12 +770,17 @@
       maskCanvas.width = w;
       maskCanvas.height = h;
 
+      const wall = buildWalls(sampleCtx.getImageData(0, 0, w, h).data, w, h);
+      const grouped = buildGroups(wall, w, h);
       const page = {
         name: name,
         board: board,
         w: w,
         h: h,
-        wall: buildWalls(sampleCtx.getImageData(0, 0, w, h).data, w, h),
+        wall: wall,
+        group: grouped.group,
+        paperGroup: grouped.paper,
+        groupId: 0,
         colorCtx: colorCanvas.getContext("2d", { willReadFrequently: true }),
         maskCanvas: maskCanvas,
         maskCtx: maskCanvas.getContext("2d"),
@@ -593,6 +831,7 @@
       if (!current) return;
       current.stroke = null;
       current.mask = null;
+      current.groupId = 0;
       current.board.style.width = "";
       current.board.style.height = "";
       current.card.appendChild(current.board);
