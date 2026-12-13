@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>이서의 색칠책</title>
+  <style>
+    :root {
+      --ink: #2a2623;
+      --table: #c5e2f4;
+      --lip: #9ecae4;
+      --paper: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      overscroll-behavior: none;
+    }
+
+    body {
+      margin: 0;
+      background: var(--table);
+      color: var(--ink);
+      font-family: "Apple SD Gothic Neo", "Nanum Gothic", sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    button { -webkit-tap-highlight-color: transparent; }
+
+    h1 {
+      margin: 28px 16px 6px;
+      text-align: center;
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .shelf {
+      display: grid;
+      grid-template-columns: repeat(2, max-content);
+      justify-content: center;
+      align-content: start;
+      gap: 16px;
+      padding: 12px 20px 28px;
+    }
+
+    .sheet {
+      display: block;
+      width: max-content;
+      padding: 10px;
+      border: 0;
+      border-radius: 22px;
+      background: var(--paper);
+      box-shadow: 0 8px 0 var(--lip);
+      cursor: pointer;
+    }
+
+    .sheet:focus-visible,
+    .back:focus-visible,
+    .undo:focus-visible,
+    .crayon:focus-visible {
+      outline: 4px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    .board {
+      position: relative;
+      display: block;
+      background: var(--paper);
+      overflow: hidden;
+      line-height: 0;
+    }
+
+    .sheet .board {
+      width: min(44vw, 560px);
+    }
+
+    .board canvas,
+    .board img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    #play {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: max(12px, env(safe-area-inset-top)) 0 max(12px, env(safe-area-inset-bottom));
+    }
+
+    #play[hidden],
+    #home[hidden] { display: none; }
+
+    .play-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+      padding: 0 16px;
+    }
+
+    .back,
+    .undo {
+      width: 72px;
+      height: 72px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--paper);
+      box-shadow: 0 5px 0 var(--lip);
+      cursor: pointer;
+    }
+
+    .back svg,
+    .undo svg { display: block; margin: 0 auto; }
+
+    .undo:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    #stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #stage .board {
+      flex: none;
+      border-radius: 0;
+      box-shadow: none;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    #crayons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 12px 0;
+    }
+
+    .crayon {
+      width: 64px;
+      height: 64px;
+      padding: 0;
+      border: 4px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 4px 0 rgba(42, 38, 35, 0.18);
+      cursor: pointer;
+    }
+
+    .crayon[data-erase="true"] { border-color: #c8c2bb; }
+
+    .crayon[aria-pressed="true"] {
+      transform: translateY(-6px);
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    #status {
+      margin: 24px;
+      text-align: center;
+      font-size: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .shelf {
+        grid-template-columns: 1fr;
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .sheet { width: 100%; }
+      .sheet .board { width: 100%; }
+      .crayon { width: 56px; height: 56px; }
+      .back, .undo { width: 64px; height: 64px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .crayon[aria-pressed="true"] { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main id="home">
+    <h1>이서의 색칠책</h1>
+    <div class="shelf" id="shelf"></div>
+    <p id="status" hidden>그림을 불러오지 못했어요. 이 페이지는 웹 주소로 열어야 합니다.</p>
+  </main>
+
+  <section id="play" hidden>
+    <div class="play-bar">
+      <button class="back" id="back" type="button" aria-label="그림 고르기">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M22 8 L12 18 L22 28" fill="none" stroke="#2a2623" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="undo" id="undo" type="button" aria-label="되돌리기" disabled>
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M15 12 H23 A8 8 0 1 1 16 25" fill="none" stroke="#2a2623" stroke-width="4" stroke-linecap="round"/>
+          <path d="M15 7 L9 12 L15 17" fill="none" stroke="#2a2623" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+    <div id="stage"></div>
+    <div id="crayons" role="toolbar" aria-label="크레용"></div>
+  </section>
+
+  <script>
+    const pictures = [
+      ["pictures/mermaid.png?v=4", "인어공주"],
+      ["pictures/cat.png?v=4", "고양이"],
+      ["pictures/dog.png?v=4", "강아지"],
+      ["pictures/unicorn.png?v=4", "유니콘"]
+    ];
+
+    const crayons = [
+      ["#E23B3B", "빨강"],
+      ["#F08A24", "주황"],
+      ["#F2C230", "노랑"],
+      ["#8FCB4C", "연두"],
+      ["#2E9B57", "초록"],
+      ["#3EC6D8", "하늘"],
+      ["#2F6FE0", "파랑"],
+      ["#5C4AD4", "남색"],
+      ["#B15CDB", "보라"],
+      ["#F27BB5", "분홍"],
+      ["#C4874A", "갈색"],
+      ["#2A2623", "검정"],
+      ["#FFFFFF", "지우기"]
+    ];
+
+    const shelf = document.querySelector("#shelf");
+    const home = document.querySelector("#home");
+    const play = document.querySelector("#play");
+    const stage = document.querySelector("#stage");
+    const status = document.querySelector("#status");
+    const undoBtn = document.querySelector("#undo");
+
+    let currentColor = crayons[0][0];
+    let erasing = false;
+    let current = null;
+
+    function loadImage(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.alt = "";
+        img.draggable = false;
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error(url));
+        img.src = url;
+      });
+    }
+
+    // Line art is transparent paper with dark ink. A pixel is a wall when its
+    // ink is solid enough to close a region, then the wall grows by one pixel
+    // so anti-aliased gaps do not leak paint into the page.
+    function buildWalls(data, w, h) {
+      const n = w * h;
+      const wall = new Uint8Array(n);
+      for (let i = 0; i < n; i++) {
+        if (data[i * 4 + 3] >= 24) wall[i] = 1;
+      }
+      const dilated = new Uint8Array(n);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (!wall[y * w + x]) continue;
+          for (let dy = -1; dy <= 1; dy++) {
+            const yy = y + dy;
+            if (yy < 0 || yy >= h) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              const xx = x + dx;
+              if (xx < 0 || xx >= w) continue;
+              dilated[yy * w + xx] = 1;
+            }
+          }
+        }
+      }
+      return dilated;
+    }
+
+    function flood(wall, w, h, sx, sy) {
+      const mask = new Uint8Array(w * h);
+      let count = 0;
+      const stack = [sx, sy];
+      while (stack.length) {
+        const y = stack.pop();
+        let x = stack.pop();
+        let i = y * w + x;
+        if (mask[i] || wall[i]) continue;
+        while (x > 0 && !wall[i - 1] && !mask[i - 1]) {
+          x -= 1;
+          i -= 1;
+        }
+        let above = false;
+        let below = false;
+        while (x < w && !wall[i] && !mask[i]) {
+          mask[i] = 1;
+          count += 1;
+          if (y > 0) {
+            const up = i - w;
+            if (!wall[up] && !mask[up]) {
+              if (!above) {
+                stack.push(x, y - 1);
+                above = true;
+              }
+            } else {
+              above = false;
+            }
+          }
+          if (y + 1 < h) {
+            const down = i + w;
+            if (!wall[down] && !mask[down]) {
+              if (!below) {
+                stack.push(x, y + 1);
+                below = true;
+              }
+            } else {
+              below = false;
+            }
+          }
+          x += 1;
+          i += 1;
+        }
+      }
+      return { mask, count };
+    }
+
+    function findOpen(w, h, x, y, radius, accept) {
+      x = Math.max(0, Math.min(w - 1, Math.round(x)));
+      y = Math.max(0, Math.min(h - 1, Math.round(y)));
+      if (accept(x, y)) return [x, y];
+      for (let r = 1; r <= radius; r++) {
+        for (let dy = -r; dy <= r; dy++) {
+          const yy = y + dy;
+          if (yy < 0 || yy >= h) continue;
+          for (let dx = -r; dx <= r; dx++) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+            const xx = x + dx;
+            if (xx < 0 || xx >= w) continue;
+            if (accept(xx, yy)) return [xx, yy];
+          }
+        }
+      }
+      return null;
+    }
+
+    function makeBrush(radius) {
+      const size = radius * 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const grad = ctx.createRadialGradient(radius, radius, radius * 0.62, radius, radius, radius);
+      grad.addColorStop(0, "rgba(0,0,0,1)");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+      return canvas;
+    }
+
+    function applyMask(page, mask) {
+      page.mask = mask;
+      const img = page.maskCtx.createImageData(page.w, page.h);
+      const d = img.data;
+      for (let i = 0; i < mask.length; i++) {
+        if (!mask[i]) continue;
+        const p = i * 4;
+        d[p] = 255;
+        d[p + 1] = 255;
+        d[p + 2] = 255;
+        d[p + 3] = 255;
+      }
+      page.maskCtx.putImageData(img, 0, 0);
+    }
+
+    function selectAt(page, x, y) {
+      const w = page.w;
+      const h = page.h;
+      const near = findOpen(w, h, x, y, 36, (px, py) => !page.wall[py * w + px]);
+      if (!near) return false;
+      if (page.mask && page.mask[near[1] * w + near[0]]) return true;
+      let chosen = flood(page.wall, w, h, near[0], near[1]);
+      if (chosen.count > w * h * 0.35) {
+        const altPoint = findOpen(w, h, x, y, 80, (px, py) => {
+          const i = py * w + px;
+          return !page.wall[i] && !chosen.mask[i];
+        });
+        if (altPoint) {
+          const alt = flood(page.wall, w, h, altPoint[0], altPoint[1]);
+          if (alt.count >= 40 && alt.count < chosen.count) chosen = alt;
+        }
+      }
+      if (chosen.count < 40) return false;
+      applyMask(page, chosen.mask);
+      return true;
+    }
+
+    function stamp(page, x, y) {
+      const r = page.brushRadius;
+      const size = r * 2;
+      const dx = x - r;
+      const dy = y - r;
+      const sctx = page.stampCtx;
+      sctx.globalCompositeOperation = "source-over";
+      sctx.clearRect(0, 0, size, size);
+      sctx.drawImage(page.brush, 0, 0);
+      if (!erasing) {
+        sctx.globalCompositeOperation = "source-in";
+        sctx.fillStyle = currentColor;
+        sctx.fillRect(0, 0, size, size);
+      }
+      sctx.globalCompositeOperation = "destination-in";
+      sctx.drawImage(page.maskCanvas, dx, dy, size, size, 0, 0, size, size);
+      const cctx = page.colorCtx;
+      cctx.globalCompositeOperation = erasing ? "destination-out" : "source-over";
+      cctx.drawImage(page.stampCanvas, dx, dy);
+      cctx.globalCompositeOperation = "source-over";
+    }
+
+    function paintSegment(page, x0, y0, x1, y1, stampStart) {
+      const spacing = page.brushRadius * 0.35;
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const dist = Math.hypot(dx, dy);
+      if (stampStart) stamp(page, x0, y0);
+      if (dist === 0) return;
+      const steps = Math.ceil(dist / spacing);
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        stamp(page, x0 + dx * t, y0 + dy * t);
+      }
+    }
+
+    function snapshot(page) {
+      page.undo.push(page.colorCtx.getImageData(0, 0, page.w, page.h));
+      if (page.undo.length > 8) page.undo.shift();
+      updateUndo();
+    }
+
+    function updateUndo() {
+      undoBtn.disabled = !current || current.undo.length === 0;
+    }
+
+    function eventToBitmap(event, page) {
+      const rect = page.board.getBoundingClientRect();
+      return [
+        ((event.clientX - rect.left) / rect.width) * page.w,
+        ((event.clientY - rect.top) / rect.height) * page.h
+      ];
+    }
+
+    function onDown(page, event) {
+      if (page.board.parentElement !== stage || event.button !== 0) return;
+      event.preventDefault();
+      const [x, y] = eventToBitmap(event, page);
+      const px = Math.max(0, Math.min(page.w - 1, Math.round(x)));
+      const py = Math.max(0, Math.min(page.h - 1, Math.round(y)));
+      if (!selectAt(page, px, py) && !page.mask) return;
+      page.board.setPointerCapture(event.pointerId);
+      const rect = page.board.getBoundingClientRect();
+      const slop = 8 * (page.w / rect.width);
+      page.stroke = {
+        id: event.pointerId,
+        x: x,
+        y: y,
+        lastX: x,
+        lastY: y,
+        started: false,
+        minDist2: slop * slop
+      };
+    }
+
+    function onMove(page, event) {
+      const stroke = page.stroke;
+      if (!stroke || event.pointerId !== stroke.id || !page.mask) return;
+      event.preventDefault();
+      const events = event.getCoalescedEvents ? event.getCoalescedEvents() : [event];
+      for (let i = 0; i < events.length; i++) {
+        const [x, y] = eventToBitmap(events[i], page);
+        if (!stroke.started) {
+          const dx = x - stroke.x;
+          const dy = y - stroke.y;
+          if (dx * dx + dy * dy < stroke.minDist2) continue;
+          snapshot(page);
+          stroke.started = true;
+          paintSegment(page, stroke.x, stroke.y, x, y, true);
+        } else {
+          paintSegment(page, stroke.lastX, stroke.lastY, x, y, false);
+        }
+        stroke.lastX = x;
+        stroke.lastY = y;
+      }
+    }
+
+    function onUp(page, event) {
+      if (!page.stroke || event.pointerId !== page.stroke.id) return;
+      page.stroke = null;
+    }
+
+    function createPage(img, name) {
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      const board = document.createElement("div");
+      board.className = "board";
+      board.style.aspectRatio = w + " / " + h;
+
+      const colorCanvas = document.createElement("canvas");
+      colorCanvas.width = w;
+      colorCanvas.height = h;
+
+      board.append(colorCanvas, img);
+
+      const sample = document.createElement("canvas");
+      sample.width = w;
+      sample.height = h;
+      const sampleCtx = sample.getContext("2d", { willReadFrequently: true });
+      sampleCtx.drawImage(img, 0, 0);
+
+      const brushRadius = Math.max(14, Math.round(w * 0.026));
+      const stampCanvas = document.createElement("canvas");
+      stampCanvas.width = stampCanvas.height = brushRadius * 2;
+
+      const maskCanvas = document.createElement("canvas");
+      maskCanvas.width = w;
+      maskCanvas.height = h;
+
+      const page = {
+        name: name,
+        board: board,
+        w: w,
+        h: h,
+        wall: buildWalls(sampleCtx.getImageData(0, 0, w, h).data, w, h),
+        colorCtx: colorCanvas.getContext("2d", { willReadFrequently: true }),
+        maskCanvas: maskCanvas,
+        maskCtx: maskCanvas.getContext("2d"),
+        mask: null,
+        brush: makeBrush(brushRadius),
+        brushRadius: brushRadius,
+        stampCanvas: stampCanvas,
+        stampCtx: stampCanvas.getContext("2d"),
+        undo: [],
+        stroke: null,
+        card: null
+      };
+
+      board.addEventListener("contextmenu", (event) => event.preventDefault());
+      board.addEventListener("pointerdown", (event) => onDown(page, event));
+      board.addEventListener("pointermove", (event) => onMove(page, event));
+      board.addEventListener("pointerup", (event) => onUp(page, event));
+      board.addEventListener("pointercancel", (event) => onUp(page, event));
+      return page;
+    }
+
+    function fitBoard(page) {
+      if (!page || page.board.parentElement !== stage) return;
+      const sw = stage.clientWidth;
+      const sh = stage.clientHeight;
+      if (sw < 2 || sh < 2) return;
+      const ratio = page.w / page.h;
+      let width = sw;
+      let height = width / ratio;
+      if (height > sh) {
+        height = sh;
+        width = height * ratio;
+      }
+      page.board.style.width = Math.floor(width) + "px";
+      page.board.style.height = Math.floor(height) + "px";
+    }
+
+    function openPage(page) {
+      current = page;
+      stage.appendChild(page.board);
+      home.hidden = true;
+      play.hidden = false;
+      fitBoard(page);
+      updateUndo();
+    }
+
+    function closePage() {
+      if (!current) return;
+      current.stroke = null;
+      current.mask = null;
+      current.board.style.width = "";
+      current.board.style.height = "";
+      current.card.appendChild(current.board);
+      current = null;
+      play.hidden = true;
+      home.hidden = false;
+      updateUndo();
+    }
+
+    new ResizeObserver(() => fitBoard(current)).observe(stage);
+
+    const tray = document.querySelector("#crayons");
+    crayons.forEach(([color, name], index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "crayon";
+      button.style.background = color;
+      button.dataset.color = color;
+      if (color === "#FFFFFF") button.dataset.erase = "true";
+      button.setAttribute("aria-label", name);
+      button.setAttribute("aria-pressed", index === 0 ? "true" : "false");
+      button.addEventListener("click", () => {
+        currentColor = color;
+        erasing = color === "#FFFFFF";
+        tray.querySelectorAll(".crayon").forEach((item) => {
+          item.setAttribute("aria-pressed", item === button ? "true" : "false");
+        });
+      });
+      tray.appendChild(button);
+    });
+
+    document.querySelector("#back").addEventListener("click", closePage);
+    undoBtn.addEventListener("click", () => {
+      if (!current || current.stroke || current.undo.length === 0) return;
+      current.colorCtx.putImageData(current.undo.pop(), 0, 0);
+      updateUndo();
+    });
+
+    Promise.all(pictures.map(async ([url, name]) => {
+      const img = await loadImage(url);
+      return createPage(img, name);
+    })).then((pages) => {
+      pages.forEach((page) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "sheet";
+        card.setAttribute("aria-label", page.name + " 색칠하기");
+        card.appendChild(page.board);
+        page.card = card;
+        card.addEventListener("click", () => openPage(page));
+        shelf.appendChild(card);
+      });
+    }).catch(() => {
+      status.hidden = false;
+    });
+  </script>
+</body>
+</html>

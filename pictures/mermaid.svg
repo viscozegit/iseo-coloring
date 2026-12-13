@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1040" data-picture="mermaid">
+  <title>인어공주</title>
+  <rect width="800" height="1040" fill="#FFFFFF"/>
+  <g id="regions" fill="#FFFFFF" stroke="#2A2623" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path class="region" id="sea" data-name="바다" stroke="none" d="M0 850 Q100 800, 200 850 T400 850 T600 850 T800 850 L800 1040 L0 1040 Z"/>
+    <path class="region" id="wave" data-name="파도" stroke="none" d="M0 930 Q100 880, 200 930 T400 930 T600 930 T800 930 L800 1040 L0 1040 Z"/>
+    <path class="region" id="hair" data-name="머리카락" d="M400 168 C250 150, 150 250, 142 390 C134 530, 190 640, 260 690 C300 640, 318 520, 348 430 C366 370, 382 320, 400 300 C418 320, 434 370, 452 430 C482 520, 500 640, 540 690 C610 640, 666 530, 658 390 C650 250, 550 150, 400 168 Z"/>
+    <path class="region" id="tail" data-name="꼬리" d="M292 600 C262 730, 318 840, 392 910 L448 910 C528 840, 572 730, 528 600 Z"/>
+    <path class="region" id="fin" data-name="지느러미" d="M352 860 C286 888, 196 950, 156 1024 C230 996, 314 962, 400 984 C486 962, 570 996, 644 1024 C604 950, 514 888, 448 860 C430 888, 370 888, 352 860 Z"/>
+    <path class="region" id="lock-l" data-name="왼쪽 머리" d="M268 390 C186 430, 150 540, 176 690 C196 790, 260 806, 286 730 C310 650, 318 520, 346 440 C330 400, 300 386, 268 390 Z"/>
+    <path class="region" id="lock-r" data-name="오른쪽 머리" d="M532 390 C614 430, 650 540, 624 690 C604 800, 536 824, 508 740 C486 660, 478 520, 454 440 C470 400, 500 386, 532 390 Z"/>
+    <path class="region" id="arm-l" data-name="왼팔" d="M328 508 C258 528, 198 620, 214 724 C226 790, 310 798, 312 724 C314 650, 348 566, 372 518 Z"/>
+    <circle class="region" id="hand-l" data-name="왼손" cx="248" cy="770" r="42"/>
+    <path class="region" id="arm-r" data-name="오른팔" d="M492 500 C570 468, 640 400, 656 328 C668 276, 614 258, 598 318 C576 390, 528 458, 456 516 Z"/>
+    <circle class="region" id="hand-r" data-name="오른손" cx="640" cy="292" r="42"/>
+    <path class="region" id="face" data-name="얼굴" d="M400 214 C312 214, 292 300, 304 360 C314 410, 346 432, 352 492 L448 492 C454 432, 486 410, 496 360 C508 300, 488 214, 400 214 Z"/>
+    <path class="region" id="dress" data-name="드레스" d="M308 500 C340 452, 460 452, 492 500 L524 624 Q400 678, 276 624 Z"/>
+    <path class="region" id="heart" data-name="하트" d="M400 528 C400 508, 356 486, 342 516 C328 548, 400 590, 400 612 C400 590, 472 548, 458 516 C444 486, 400 508, 400 528 Z"/>
+    <path class="region" id="bangs" data-name="앞머리" d="M330 296 C352 252, 448 252, 470 296 C442 312, 400 304, 358 312 Z"/>
+    <path class="region" id="crown" data-name="왕관" d="M292 278 L332 176 L368 246 L400 112 L432 246 L468 176 L508 278 L470 296 L400 274 L330 296 Z"/>
+    <path class="region" id="star" data-name="불가사리" d="M730 348 L750 392 L798 398 L762 431 L772 478 L730 454 L688 478 L698 431 L662 398 L710 392 Z"/>
+    <circle class="region" id="bubble-a" data-name="물방울" cx="132" cy="196" r="46"/>
+    <circle class="region" id="bubble-b" data-name="작은 물방울" cx="78" cy="292" r="30"/>
+    <circle class="region" id="bubble-c" data-name="가운데 물방울" cx="156" cy="318" r="38"/>
+  </g>
+  <g id="details" fill="none" stroke="#2A2623" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
+    <path stroke-width="16" d="M0 850 Q100 800, 200 850 T400 850 T600 850 T800 850"/>
+    <path stroke-width="16" d="M0 930 Q100 880, 200 930 T400 930 T600 930 T800 930"/>
+    <path d="M330 700 Q400 736, 470 700"/>
+    <path d="M322 778 Q400 818, 478 778"/>
+    <path d="M348 848 Q400 878, 452 848"/>
+    <path d="M210 470 C200 560, 214 650, 250 730"/>
+    <path d="M575 480 C600 570, 590 670, 548 760"/>
+    <path d="M392 188 C388 230, 384 260, 400 290"/>
+    <ellipse cx="362" cy="332" rx="20" ry="24"/>
+    <ellipse cx="438" cy="332" rx="20" ry="24"/>
+    <path d="M338 312 Q346 292, 362 300"/>
+    <path d="M348 304 Q358 286, 374 296"/>
+    <path d="M426 296 Q442 286, 452 304"/>
+    <path d="M438 300 Q454 292, 462 312"/>
+    <path d="M378 392 Q400 408, 422 392"/>
+    <path d="M348 366 Q362 378, 376 366"/>
+    <path d="M424 366 Q438 378, 452 366"/>
+    <circle cx="400" cy="148" r="11"/>
+    <circle cx="438" cy="186" r="7"/>
+    <circle cx="362" cy="186" r="7"/>
+    <path d="M118 186 Q132 168, 150 184"/>
+    <path d="M70 284 Q78 270, 92 282"/>
+    <path d="M140 306 Q156 290, 174 308"/>
+    <g fill="#2A2623" stroke="none">
+      <circle cx="368" cy="338" r="10"/>
+      <circle cx="444" cy="338" r="10"/>
+    </g>
+    <g fill="#FFFFFF" stroke="none">
+      <circle cx="362" cy="332" r="4"/>
+      <circle cx="438" cy="332" r="4"/>
+    </g>
+  </g>
+</svg>

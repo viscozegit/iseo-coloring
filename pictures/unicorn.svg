@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1040" data-picture="unicorn">
+  <title>유니콘</title>
+  <rect width="800" height="1040" fill="#FFFFFF"/>
+  <g id="regions" transform="translate(-28 0)" fill="#FFFFFF" stroke="#2A2623" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path class="region" id="hill" data-name="풀밭" d="M80 1000 C200 820, 620 820, 740 1000 C610 1060, 190 1060, 80 1000 Z"/>
+    <path class="region" id="tail-a" data-name="꼬리" d="M270 650 C160 700, 120 860, 200 940 C245 990, 310 930, 290 820 C275 730, 250 680, 300 656 Z"/>
+    <path class="region" id="tail-b" data-name="꼬리 끝" d="M240 720 C150 790, 170 940, 250 970 C310 990, 320 860, 280 770 C265 730, 255 720, 240 720 Z"/>
+    <path class="region" id="leg-back" data-name="뒷다리" d="M292 790 L360 776 L374 932 Q362 968, 318 966 Q274 960, 284 928 Z"/>
+    <path class="region" id="leg-front" data-name="앞다리" d="M470 778 L546 762 L562 930 Q548 968, 496 966 Q450 960, 462 926 Z"/>
+    <ellipse class="region" id="body" data-name="몸" cx="378" cy="662" rx="186" ry="126"/>
+    <ellipse class="region" id="belly" data-name="배" cx="400" cy="698" rx="112" ry="74"/>
+    <path class="region" id="neck" data-name="목" d="M440 640 C520 555, 600 470, 662 428 L730 520 C650 590, 560 690, 478 742 Z"/>
+    <path class="region" id="horn" data-name="뿔" d="M630 500 L724 108 L790 470 Z"/>
+    <ellipse class="region" id="head" data-name="얼굴" cx="676" cy="468" rx="108" ry="78" transform="rotate(-12 676 468)"/>
+    <path class="region" id="ear" data-name="귀" d="M575 430 C530 330, 600 258, 668 348 C678 400, 640 452, 590 440 Z"/>
+    <ellipse class="region" id="snout" data-name="주둥이" cx="768" cy="512" rx="44" ry="32" transform="rotate(-12 768 512)"/>
+    <path class="region" id="mane-a" data-name="갈기" d="M600 530 C530 545, 520 640, 575 658 C615 670, 650 600, 628 548 Z"/>
+    <path class="region" id="mane-b" data-name="갈기 끝" d="M545 640 C470 670, 468 800, 545 812 C590 818, 610 720, 575 662 Z"/>
+    <path class="region" id="star" data-name="별" d="M148 168 L170 226 L232 230 L184 268 L202 328 L148 292 L94 328 L112 268 L64 230 L126 226 Z"/>
+  </g>
+  <g id="details" transform="translate(-28 0)" fill="none" stroke="#2A2623" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
+    <path d="M690 250 L760 268"/>
+    <path d="M708 330 L770 348"/>
+    <path d="M318 934 H352"/>
+    <path d="M496 932 H534"/>
+    <ellipse cx="656" cy="460" rx="22" ry="26" transform="rotate(-12 656 460)"/>
+    <path d="M734 514 Q758 536, 788 516"/>
+    <path d="M130 950 Q162 982, 190 948"/>
+    <path d="M590 968 Q628 1000, 666 964"/>
+    <g fill="#2A2623" stroke="none">
+      <ellipse cx="662" cy="468" rx="11" ry="13" transform="rotate(-12 662 468)"/>
+      <ellipse cx="786" cy="506" rx="7" ry="5"/>
+    </g>
+    <g fill="#FFFFFF" stroke="none">
+      <circle cx="650" cy="454" r="4"/>
+    </g>
+  </g>
+</svg>

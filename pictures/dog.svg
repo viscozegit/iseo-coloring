@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1040" data-picture="dog">
+  <title>강아지</title>
+  <rect width="800" height="1040" fill="#FFFFFF"/>
+  <g id="regions" fill="#FFFFFF" stroke="#2A2623" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path class="region" id="hill" data-name="풀밭" d="M90 1010 C190 830, 610 830, 710 1010 C600 1060, 200 1060, 90 1010 Z"/>
+    <path class="region" id="tail" data-name="꼬리" d="M250 760 C150 730, 96 640, 146 586 C184 546, 246 582, 236 646 C224 716, 188 742, 246 790 C268 808, 292 786, 270 762 Z"/>
+    <ellipse class="region" id="body" data-name="몸" cx="408" cy="676" rx="188" ry="158"/>
+    <ellipse class="region" id="belly" data-name="배" cx="400" cy="724" rx="112" ry="104"/>
+    <ellipse class="region" id="spot" data-name="얼룩" cx="552" cy="618" rx="52" ry="62"/>
+    <ellipse class="region" id="paw-l" data-name="왼발" cx="314" cy="858" rx="72" ry="46"/>
+    <ellipse class="region" id="paw-r" data-name="오른발" cx="500" cy="858" rx="72" ry="46"/>
+    <path class="region" id="ear-l" data-name="왼쪽 귀" d="M292 392 C236 378, 142 438, 138 572 C134 686, 196 748, 272 702 C316 674, 334 572, 312 470 C302 424, 300 400, 292 392 Z"/>
+    <path class="region" id="ear-r" data-name="오른쪽 귀" d="M508 392 C564 378, 658 438, 662 572 C666 686, 604 748, 528 702 C484 674, 466 572, 488 470 C498 424, 500 400, 508 392 Z"/>
+    <path class="region" id="collar" data-name="목줄" d="M292 548 C330 512, 470 508, 522 552 C534 590, 470 612, 400 606 C330 612, 278 586, 292 548 Z"/>
+    <circle class="region" id="head" data-name="얼굴" cx="400" cy="400" r="136"/>
+    <ellipse class="region" id="snout" data-name="주둥이" cx="400" cy="478" rx="78" ry="56"/>
+    <ellipse class="region" id="tongue" data-name="혀" cx="400" cy="518" rx="30" ry="30"/>
+    <path class="region" id="ear-l-in" data-name="왼쪽 귓속" d="M248 478 C196 512, 176 600, 194 682 C210 742, 268 744, 284 676 C302 600, 286 512, 252 478 Z"/>
+    <path class="region" id="ear-r-in" data-name="오른쪽 귓속" d="M552 478 C604 512, 624 600, 606 682 C590 742, 532 744, 516 676 C498 600, 514 512, 548 478 Z"/>
+    <circle class="region" id="tag" data-name="이름표" cx="468" cy="628" r="36"/>
+    <path class="region" id="bone" data-name="뼈다귀" transform="translate(0 58)" d="M318 948 C286 916, 286 872, 324 866 C346 862, 358 884, 370 900 L458 900 C470 878, 486 856, 520 862 C558 870, 564 918, 530 936 C508 948, 482 936, 466 924 L370 924 C354 946, 336 962, 318 948 Z"/>
+  </g>
+  <g id="details" fill="none" stroke="#2A2623" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
+    <ellipse cx="352" cy="392" rx="26" ry="32"/>
+    <ellipse cx="448" cy="392" rx="26" ry="32"/>
+    <path d="M352 470 Q400 496, 448 470"/>
+    <path d="M292 852 Q318 880, 346 852"/>
+    <path d="M258 866 Q278 890, 300 866"/>
+    <path d="M478 852 Q504 880, 532 852"/>
+    <path d="M514 866 Q534 890, 556 866"/>
+    <path d="M430 612 Q450 628, 468 612"/>
+    <path d="M176 560 Q214 590, 196 640"/>
+    <path d="M624 560 Q586 590, 604 640"/>
+    <path d="M168 900 Q200 940, 230 908"/>
+    <path d="M560 910 Q600 948, 636 912"/>
+    <g fill="#2A2623" stroke="none">
+      <circle cx="358" cy="400" r="13"/>
+      <circle cx="454" cy="400" r="13"/>
+      <ellipse cx="400" cy="456" rx="22" ry="16"/>
+    </g>
+    <g fill="#FFFFFF" stroke="none">
+      <circle cx="350" cy="392" r="5"/>
+      <circle cx="446" cy="392" r="5"/>
+      <circle cx="392" cy="450" r="4"/>
+    </g>
+  </g>
+</svg>

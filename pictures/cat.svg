@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1040" data-picture="cat">
+  <title>고양이</title>
+  <rect width="800" height="1040" fill="#FFFFFF"/>
+  <g id="regions" fill="#FFFFFF" stroke="#2A2623" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path class="region" id="hill" data-name="풀밭" d="M90 1000 C200 820, 600 820, 710 1000 C600 1060, 200 1060, 90 1000 Z"/>
+    <path class="region" id="tail" data-name="꼬리" d="M300 760 C190 810, 62 760, 78 670 C90 600, 168 612, 176 690 C188 770, 236 800, 306 748 Z"/>
+    <circle class="region" id="yarn" data-name="실뭉치" cx="632" cy="888" r="70"/>
+    <path class="region" id="ear-l" data-name="왼쪽 귀" d="M332 430 C248 360, 196 230, 274 158 C318 112, 392 196, 386 330 C382 390, 356 432, 338 436 Z"/>
+    <path class="region" id="ear-r" data-name="오른쪽 귀" d="M468 430 C552 360, 604 230, 526 158 C482 112, 408 196, 414 330 C418 390, 444 432, 462 436 Z"/>
+    <ellipse class="region" id="body" data-name="몸" cx="400" cy="688" rx="172" ry="160"/>
+    <ellipse class="region" id="belly" data-name="배" cx="400" cy="730" rx="104" ry="108"/>
+    <ellipse class="region" id="paw-l" data-name="왼발" cx="318" cy="858" rx="68" ry="42"/>
+    <ellipse class="region" id="paw-r" data-name="오른발" cx="486" cy="858" rx="68" ry="42"/>
+    <circle class="region" id="head" data-name="얼굴" cx="400" cy="424" r="146"/>
+    <path class="region" id="ear-l-in" data-name="왼쪽 귓속" d="M318 292 C294 246, 300 196, 334 176 C360 162, 386 214, 370 268 C358 298, 336 306, 322 292 Z"/>
+    <path class="region" id="ear-r-in" data-name="오른쪽 귓속" d="M482 292 C506 246, 500 196, 466 176 C440 162, 414 214, 430 268 C442 298, 464 306, 478 292 Z"/>
+    <path class="region" id="ribbon-l" data-name="리본" d="M368 278 C300 300, 246 370, 278 418 C314 408, 346 350, 398 296 Z"/>
+    <path class="region" id="ribbon-r" data-name="리본 오른쪽" d="M432 278 C500 300, 554 370, 522 418 C486 408, 454 350, 402 296 Z"/>
+    <ellipse class="region" id="loop-l" data-name="리본 고리" cx="318" cy="214" rx="82" ry="46" transform="rotate(-38 318 214)"/>
+    <ellipse class="region" id="loop-r" data-name="리본 고리 오른쪽" cx="482" cy="214" rx="82" ry="46" transform="rotate(38 482 214)"/>
+    <circle class="region" id="knot" data-name="리본 매듭" cx="400" cy="228" r="34"/>
+  </g>
+  <g id="details" fill="none" stroke="#2A2623" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
+    <ellipse cx="346" cy="424" rx="28" ry="34"/>
+    <ellipse cx="454" cy="424" rx="28" ry="34"/>
+    <path d="M400 498 Q382 522 354 508"/>
+    <path d="M400 498 Q418 522 446 508"/>
+    <path d="M312 508 C250 492, 210 500, 176 486"/>
+    <path d="M308 532 C246 534, 206 552, 172 548"/>
+    <path d="M316 556 C258 578, 220 600, 186 598"/>
+    <path d="M488 508 C550 492, 590 500, 624 486"/>
+    <path d="M492 532 C554 534, 594 552, 628 548"/>
+    <path d="M484 556 C542 578, 580 600, 614 598"/>
+    <path d="M292 844 Q318 870, 344 844"/>
+    <path d="M258 858 Q278 880, 300 858"/>
+    <path d="M456 844 Q482 870, 508 844"/>
+    <path d="M502 858 Q522 880, 544 858"/>
+    <path d="M572 868 Q632 846, 692 872"/>
+    <path d="M574 898 Q632 876, 694 902"/>
+    <path d="M578 928 Q632 906, 686 930"/>
+    <path d="M688 846 Q724 800, 700 756"/>
+    <path d="M168 948 Q200 980, 230 950"/>
+    <path d="M548 960 Q586 992, 624 958"/>
+    <g fill="#2A2623" stroke="none">
+      <circle cx="352" cy="432" r="14"/>
+      <circle cx="460" cy="432" r="14"/>
+      <path d="M400 492 L386 510 Q400 522 414 510 Z"/>
+    </g>
+    <g fill="#FFFFFF" stroke="none">
+      <circle cx="346" cy="424" r="5"/>
+      <circle cx="454" cy="424" r="5"/>
+    </g>
+  </g>
+</svg>
