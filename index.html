@@ -63,6 +63,7 @@
     .sheet:focus-visible,
     .back:focus-visible,
     .undo:focus-visible,
+    .fresh:focus-visible,
     .crayon:focus-visible {
       outline: 4px solid var(--ink);
       outline-offset: 3px;
@@ -80,6 +81,12 @@
       width: min(44vw, 560px);
     }
 
+    img, canvas, svg, button, .board {
+      -webkit-user-drag: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
     .board canvas,
     .board img {
       position: absolute;
@@ -91,37 +98,86 @@
     }
 
     #play {
+      position: relative;
       height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      padding: max(12px, env(safe-area-inset-top)) 0 max(12px, env(safe-area-inset-bottom));
+      -webkit-user-drag: none;
+    }
+
+    body.is-coloring {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      overflow: hidden;
     }
 
     #play[hidden],
     #home[hidden] { display: none; }
 
-    .play-bar {
+    .dock {
+      flex: none;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      min-height: 76px;
-      padding: 0 16px;
+      gap: 8px;
+      min-width: 0;
+      padding:
+        8px
+        max(8px, env(safe-area-inset-right))
+        max(8px, env(safe-area-inset-bottom))
+        max(8px, env(safe-area-inset-left));
+    }
+
+    .dock-tools {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back,
+    .undo,
+    .fresh {
+      border: 0;
+      background: var(--paper);
+      box-shadow: 0 5px 0 var(--lip);
+      cursor: pointer;
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 800;
+    }
+
+    .back {
+      position: absolute;
+      z-index: 2;
+      top: max(8px, env(safe-area-inset-top));
+      right: max(8px, env(safe-area-inset-right));
     }
 
     .back,
     .undo {
-      width: 72px;
-      height: 72px;
-      border: 0;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
-      background: var(--paper);
-      box-shadow: 0 5px 0 var(--lip);
-      cursor: pointer;
+      flex: none;
     }
 
     .back svg,
-    .undo svg { display: block; margin: 0 auto; }
+    .undo svg,
+    .fresh svg { display: block; margin: 0 auto; }
+
+    .fresh {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      flex: none;
+      font-size: 13px;
+      line-height: 1;
+      padding: 6px 0 0;
+    }
+
+    .fresh span { display: block; margin-top: 2px; }
 
     .undo:disabled {
       opacity: 0.35;
@@ -133,6 +189,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      min-width: 0;
       min-height: 0;
       overflow: hidden;
     }
@@ -146,16 +203,24 @@
     }
 
     #crayons {
+      flex: 1;
+      min-width: 0;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      flex-direction: row;
+      align-items: center;
       gap: 10px;
-      padding: 16px 12px 0;
+      padding: 8px 4px 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior: contain;
+      touch-action: pan-x;
+      -webkit-overflow-scrolling: touch;
     }
 
     .crayon {
-      width: 64px;
-      height: 64px;
+      width: 56px;
+      height: 56px;
+      flex: none;
       padding: 0;
       border: 4px solid #fff;
       border-radius: 50%;
@@ -166,7 +231,7 @@
     .crayon[data-erase="true"] { border-color: #c8c2bb; }
 
     .crayon[aria-pressed="true"] {
-      transform: translateY(-6px);
+      transform: translateY(-4px);
       outline: 3px solid var(--ink);
       outline-offset: 2px;
     }
@@ -185,8 +250,8 @@
       }
       .sheet { width: 100%; }
       .sheet .board { width: 100%; }
-      .crayon { width: 56px; height: 56px; }
-      .back, .undo { width: 64px; height: 64px; }
+      .crayon { width: 48px; height: 48px; }
+      .back, .undo, .fresh { width: 52px; height: 52px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -202,29 +267,40 @@
   </main>
 
   <section id="play" hidden>
-    <div class="play-bar">
-      <button class="back" id="back" type="button" aria-label="그림 고르기">
-        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-          <path d="M22 8 L12 18 L22 28" fill="none" stroke="#2a2623" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
-      <button class="undo" id="undo" type="button" aria-label="되돌리기" disabled>
-        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-          <path d="M15 12 H23 A8 8 0 1 1 16 25" fill="none" stroke="#2a2623" stroke-width="4" stroke-linecap="round"/>
-          <path d="M15 7 L9 12 L15 17" fill="none" stroke="#2a2623" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
-    </div>
+    <button class="back" id="back" type="button" aria-label="그림 고르기">
+      <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M22 8 L12 18 L22 28" fill="none" stroke="#2a2623" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
     <div id="stage"></div>
-    <div id="crayons" role="toolbar" aria-label="크레용"></div>
+    <div class="dock">
+      <div id="crayons" role="toolbar" aria-label="색연필"></div>
+      <div class="dock-tools">
+        <button class="undo" id="undo" type="button" aria-label="되돌리기" disabled>
+          <svg width="28" height="28" viewBox="0 0 36 36" aria-hidden="true">
+            <path d="M15 12 H23 A8 8 0 1 1 16 25" fill="none" stroke="#2a2623" stroke-width="4" stroke-linecap="round"/>
+            <path d="M15 7 L9 12 L15 17" fill="none" stroke="#2a2623" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="fresh" id="fresh" type="button" aria-label="처음부터 그리기">
+          <svg width="26" height="26" viewBox="0 0 36 36" aria-hidden="true">
+            <path d="M11 8 H22 L28 14 V28 H11 Z" fill="none" stroke="#2a2623" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M22 8 V14 H28" fill="none" stroke="#2a2623" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+          <span>처음</span>
+        </button>
+      </div>
+    </div>
   </section>
 
   <script>
     const pictures = [
-      ["pictures/mermaid.png?v=5", "인어공주"],
-      ["pictures/cat.png?v=6", "고양이"],
-      ["pictures/dog.png?v=6", "강아지"],
-      ["pictures/unicorn.png?v=6", "유니콘"]
+      ["pictures/cinderella.png?v=1", "신데렐라"],
+      ["pictures/snow-white.png?v=1", "백설공주"],
+      ["pictures/hachuping.png?v=1", "하츄핑"],
+      ["pictures/bear.png?v=1", "곰돌이"],
+      ["pictures/fashionista.png?v=1", "패셔니스타"],
+      ["pictures/baby-shark.png?v=1", "아기상어"]
     ];
 
     const crayons = [
@@ -339,53 +415,17 @@
       page.maskCtx.putImageData(img, 0, 0);
     }
 
-    // A finger cannot stay inside a scale, a yarn stripe, or a petal. Those
-    // narrow cells join their neighbors, while a wide part (head, body, tail,
-    // bone) stays its own coloring area. The ink lines are not part of any area.
+    // Each closed patch of paper is its own coloring area. A speck too small
+    // to aim at joins the area beside it. Areas never chain across a line,
+    // so a stroke that starts in one patch cannot paint the next one.
     function buildGroups(wall, w, h) {
       const n = w * h;
-      const sliverR = 16;
-      const narrowR = 22;
-      const narrowArea = 5000;
       const linkGap = 16;
       const minTouch = 10;
       const tiny = 40;
 
-      const dist = new Uint16Array(n);
-      dist.fill(65535);
-      const queue = new Int32Array(n);
-      let head = 0;
-      let tail = 0;
-      for (let i = 0; i < n; i++) {
-        if (!wall[i]) continue;
-        dist[i] = 0;
-        queue[tail++] = i;
-      }
-      while (head < tail) {
-        const i = queue[head++];
-        const next = dist[i] + 1;
-        const x = i % w;
-        const y = (i - x) / w;
-        for (let dy = -1; dy <= 1; dy++) {
-          const yy = y + dy;
-          if (yy < 0 || yy >= h) continue;
-          const row = yy * w;
-          for (let dx = -1; dx <= 1; dx++) {
-            if (dx === 0 && dy === 0) continue;
-            const xx = x + dx;
-            if (xx < 0 || xx >= w) continue;
-            const j = row + xx;
-            if (dist[j] > next) {
-              dist[j] = next;
-              queue[tail++] = j;
-            }
-          }
-        }
-      }
-
       const labels = new Uint16Array(n);
       const areas = [0];
-      const maxr = [0];
       const touches = [false];
       let regions = 0;
       for (let y = 0; y < h; y++) {
@@ -394,7 +434,6 @@
           regions += 1;
           const id = regions;
           areas.push(0);
-          maxr.push(0);
           touches.push(false);
           const stack = [x, y];
           while (stack.length) {
@@ -411,7 +450,6 @@
             while (x0 < w && !wall[i0] && !labels[i0]) {
               labels[i0] = id;
               areas[id] += 1;
-              if (dist[i0] > maxr[id]) maxr[id] = dist[i0];
               if (x0 === 0 || y0 === 0 || x0 === w - 1 || y0 === h - 1) touches[id] = true;
               if (y0 > 0) {
                 const up = i0 - w;
@@ -489,111 +527,15 @@
         neigh[b].push(a, count);
       });
 
-      const kind = new Array(regions + 1);
-      for (let i = 1; i <= regions; i++) {
-        if (i === paper) kind[i] = "paper";
-        else if (areas[i] < tiny) kind[i] = "crumb";
-        else if (maxr[i] < sliverR || (maxr[i] < narrowR && areas[i] < narrowArea)) kind[i] = "sliver";
-        else kind[i] = "part";
-      }
-
-      const parent = new Array(regions + 1);
-      for (let i = 0; i <= regions; i++) parent[i] = i;
-      function find(a) {
-        while (parent[a] !== a) {
-          parent[a] = parent[parent[a]];
-          a = parent[a];
-        }
-        return a;
-      }
-      function union(a, b) {
-        a = find(a);
-        b = find(b);
-        if (a !== b) parent[b] = a;
-      }
-      for (let i = 1; i <= regions; i++) {
-        if (kind[i] !== "sliver") continue;
-        const list = neigh[i];
-        for (let k = 0; k < list.length; k += 2) {
-          const other = list[k];
-          if (other > i && kind[other] === "sliver") union(i, other);
-        }
-      }
-
-      const comps = new Map();
-      for (let i = 1; i <= regions; i++) {
-        if (kind[i] !== "sliver") continue;
-        const root = find(i);
-        let members = comps.get(root);
-        if (!members) {
-          members = [];
-          comps.set(root, members);
-        }
-        members.push(i);
-      }
-
       const groupOf = new Array(regions + 1).fill(0);
-      for (let i = 1; i <= regions; i++) {
-        if (kind[i] === "part") groupOf[i] = i;
-      }
       if (paper) groupOf[paper] = paper;
-
-      function considerPocket(members) {
-        let area = 0;
-        for (let m = 0; m < members.length; m++) area += areas[members[m]];
-        if (area >= 8000) return 0;
-        const memberSet = new Set(members);
-        const hostCount = new Map();
-        let paperCount = 0;
-        let otherCount = 0;
-        for (let m = 0; m < members.length; m++) {
-          const list = neigh[members[m]];
-          for (let k = 0; k < list.length; k += 2) {
-            const other = list[k];
-            const count = list[k + 1];
-            if (memberSet.has(other)) continue;
-            if (other === paper) paperCount += count;
-            else if (kind[other] === "part") {
-              hostCount.set(other, (hostCount.get(other) || 0) + count);
-              otherCount += count;
-            } else {
-              otherCount += count;
-            }
-          }
-        }
-        const total = paperCount + otherCount;
-        if (hostCount.size === 0 || total === 0) return 0;
-        if (paperCount / total >= 0.12) return 0;
-        let best = 0;
-        let bestCount = -1;
-        let bestArea = -1;
-        hostCount.forEach((count, region) => {
-          if (count > bestCount || (count === bestCount && areas[region] > bestArea)) {
-            best = region;
-            bestCount = count;
-            bestArea = areas[region];
-          }
-        });
-        if (otherCount && bestCount / otherCount > 0.75 && areas[best] > area) return best;
-        return 0;
-      }
-
-      comps.forEach((members, root) => {
-        let area = 0;
-        for (let m = 0; m < members.length; m++) area += areas[members[m]];
-        const host = area < 4500 ? considerPocket(members) : 0;
-        const target = host || root;
-        for (let m = 0; m < members.length; m++) groupOf[members[m]] = target;
-      });
-
       for (let i = 1; i <= regions; i++) {
-        if (kind[i] !== "part" || maxr[i] >= 22 || areas[i] >= 8000) continue;
-        const host = considerPocket([i]);
-        if (host) groupOf[i] = host;
+        if (i === paper || areas[i] < tiny) continue;
+        groupOf[i] = i;
       }
 
       for (let i = 1; i <= regions; i++) {
-        if (kind[i] !== "crumb") continue;
+        if (!areas[i] || areas[i] >= tiny || i === paper) continue;
         const list = neigh[i];
         let best = 0;
         let bestCount = 0;
@@ -614,24 +556,58 @@
         const id = labels[i];
         if (id) group[i] = groupOf[id] || 0;
       }
+      // The wall is a pixel thicker than the ink, so an unpainted ring sits
+      // just inside every line and shows as white. Grow each area a few
+      // pixels into that ring. The paper grows too, so color stops at the
+      // middle of the ink and does not cross the line.
+      const reach = 3;
+      const dist = new Uint8Array(n);
+      const qx = new Int32Array(n);
+      const qy = new Int32Array(n);
+      let qt = 0;
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          if (!group[row + x]) continue;
+          dist[row + x] = 1;
+          qx[qt] = x;
+          qy[qt] = y;
+          qt++;
+        }
+      }
+      let qh = 0;
+      while (qh < qt) {
+        const x = qx[qh];
+        const y = qy[qh];
+        const i = y * w + x;
+        qh++;
+        if (dist[i] > reach) continue;
+        const g = group[i];
+        const nd = dist[i] + 1;
+        for (let dy = -1; dy <= 1; dy++) {
+          const yy = y + dy;
+          if (yy < 0 || yy >= h) continue;
+          const row = yy * w;
+          for (let dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue;
+            const xx = x + dx;
+            if (xx < 0 || xx >= w) continue;
+            const j = row + xx;
+            if (dist[j] || group[j] || !wall[j]) continue;
+            group[j] = g;
+            dist[j] = nd;
+            qx[qt] = xx;
+            qy[qt] = yy;
+            qt++;
+          }
+        }
+      }
       return { group: group, paper: paper };
     }
 
-    function selectAt(page, x, y) {
-      const w = page.w;
-      const h = page.h;
-      const near = findOpen(w, h, x, y, 36, (px, py) => page.group[py * w + px] > 0);
-      if (!near) return false;
-      let gid = page.group[near[1] * w + near[0]];
-      if (page.mask && page.groupId === gid) return true;
-      if (gid === page.paperGroup) {
-        const alt = findOpen(w, h, x, y, 80, (px, py) => {
-          const g = page.group[py * w + px];
-          return g > 0 && g !== page.paperGroup;
-        });
-        if (alt) gid = page.group[alt[1] * w + alt[0]];
-      }
-      const mask = new Uint8Array(w * h);
+    function commitGroup(page, gid) {
+      if (!gid || gid === page.paperGroup || gid === page.groupId) return false;
+      const mask = new Uint8Array(page.w * page.h);
       const src = page.group;
       for (let i = 0; i < src.length; i++) {
         if (src[i] === gid) mask[i] = 1;
@@ -641,11 +617,33 @@
       return true;
     }
 
+    // A press on the ink or just beside it can belong to the area already
+    // chosen. Only a press that lands inside a different area may switch,
+    // and only once the finger actually moves to color.
+    function groupAt(page, x, y) {
+      const w = page.w;
+      const h = page.h;
+      const px = Math.max(0, Math.min(w - 1, Math.round(x)));
+      const py = Math.max(0, Math.min(h - 1, Math.round(y)));
+      const here = page.group[py * w + px];
+      if (here && here !== page.paperGroup) return here;
+      const reach = 14;
+      if (page.groupId) {
+        const stay = findOpen(w, h, px, py, reach, (qx, qy) => page.group[qy * w + qx] === page.groupId);
+        if (stay) return page.groupId;
+      }
+      const near = findOpen(w, h, px, py, reach, (qx, qy) => {
+        const g = page.group[qy * w + qx];
+        return g > 0 && g !== page.paperGroup;
+      });
+      return near ? page.group[near[1] * w + near[0]] : 0;
+    }
+
     function stamp(page, x, y) {
       const r = page.brushRadius;
       const size = r * 2;
-      const dx = x - r;
-      const dy = y - r;
+      const x0 = Math.round(x - r);
+      const y0 = Math.round(y - r);
       const sctx = page.stampCtx;
       sctx.globalCompositeOperation = "source-over";
       sctx.clearRect(0, 0, size, size);
@@ -655,11 +653,29 @@
         sctx.fillStyle = currentColor;
         sctx.fillRect(0, 0, size, size);
       }
-      sctx.globalCompositeOperation = "destination-in";
-      sctx.drawImage(page.maskCanvas, dx, dy, size, size, 0, 0, size, size);
+      const pixels = sctx.getImageData(0, 0, size, size);
+      const data = pixels.data;
+      const mask = page.mask;
+      const w = page.w;
+      const h = page.h;
+      for (let py = 0; py < size; py++) {
+        const yy = y0 + py;
+        const row = py * size;
+        if (yy < 0 || yy >= h) {
+          for (let px = 0; px < size; px++) data[(row + px) * 4 + 3] = 0;
+          continue;
+        }
+        const base = yy * w;
+        for (let px = 0; px < size; px++) {
+          const xx = x0 + px;
+          if (xx < 0 || xx >= w || !mask[base + xx]) data[(row + px) * 4 + 3] = 0;
+        }
+      }
+      sctx.putImageData(pixels, 0, 0);
       const cctx = page.colorCtx;
+      cctx.imageSmoothingEnabled = false;
       cctx.globalCompositeOperation = erasing ? "destination-out" : "source-over";
-      cctx.drawImage(page.stampCanvas, dx, dy);
+      cctx.drawImage(page.stampCanvas, x0, y0);
       cctx.globalCompositeOperation = "source-over";
     }
 
@@ -698,11 +714,9 @@
     function onDown(page, event) {
       if (page.board.parentElement !== stage || event.button !== 0) return;
       event.preventDefault();
+      try { page.board.setPointerCapture(event.pointerId); } catch (err) { /* already gone */ }
+      if (page.stroke || event.isPrimary === false) return;
       const [x, y] = eventToBitmap(event, page);
-      const px = Math.max(0, Math.min(page.w - 1, Math.round(x)));
-      const py = Math.max(0, Math.min(page.h - 1, Math.round(y)));
-      if (!selectAt(page, px, py) && !page.mask) return;
-      page.board.setPointerCapture(event.pointerId);
       const rect = page.board.getBoundingClientRect();
       const slop = 8 * (page.w / rect.width);
       page.stroke = {
@@ -712,14 +726,15 @@
         lastX: x,
         lastY: y,
         started: false,
-        minDist2: slop * slop
+        minDist2: slop * slop,
+        gid: groupAt(page, x, y)
       };
     }
 
     function onMove(page, event) {
+      if (page.board.parentElement === stage) event.preventDefault();
       const stroke = page.stroke;
-      if (!stroke || event.pointerId !== stroke.id || !page.mask) return;
-      event.preventDefault();
+      if (!stroke || event.pointerId !== stroke.id) return;
       const events = event.getCoalescedEvents ? event.getCoalescedEvents() : [event];
       for (let i = 0; i < events.length; i++) {
         const [x, y] = eventToBitmap(events[i], page);
@@ -727,10 +742,16 @@
           const dx = x - stroke.x;
           const dy = y - stroke.y;
           if (dx * dx + dy * dy < stroke.minDist2) continue;
-          snapshot(page);
           stroke.started = true;
+          if (stroke.gid) commitGroup(page, stroke.gid);
+          if (!page.mask) {
+            stroke.lastX = x;
+            stroke.lastY = y;
+            continue;
+          }
+          snapshot(page);
           paintSegment(page, stroke.x, stroke.y, x, y, true);
-        } else {
+        } else if (page.mask) {
           paintSegment(page, stroke.lastX, stroke.lastY, x, y, false);
         }
         stroke.lastX = x;
@@ -754,6 +775,7 @@
       colorCanvas.width = w;
       colorCanvas.height = h;
 
+      board.draggable = false;
       board.append(colorCanvas, img);
 
       const sample = document.createElement("canvas");
@@ -795,8 +817,9 @@
       };
 
       board.addEventListener("contextmenu", (event) => event.preventDefault());
-      board.addEventListener("pointerdown", (event) => onDown(page, event));
-      board.addEventListener("pointermove", (event) => onMove(page, event));
+      board.addEventListener("dragstart", (event) => event.preventDefault());
+      board.addEventListener("pointerdown", (event) => onDown(page, event), { passive: false });
+      board.addEventListener("pointermove", (event) => onMove(page, event), { passive: false });
       board.addEventListener("pointerup", (event) => onUp(page, event));
       board.addEventListener("pointercancel", (event) => onUp(page, event));
       return page;
@@ -820,6 +843,7 @@
 
     function openPage(page) {
       current = page;
+      document.body.classList.add("is-coloring");
       stage.appendChild(page.board);
       home.hidden = true;
       play.hidden = false;
@@ -836,6 +860,7 @@
       current.board.style.height = "";
       current.card.appendChild(current.board);
       current = null;
+      document.body.classList.remove("is-coloring");
       play.hidden = true;
       home.hidden = false;
       updateUndo();
@@ -863,11 +888,36 @@
       tray.appendChild(button);
     });
 
+    document.addEventListener("dragstart", (event) => event.preventDefault());
+    document.addEventListener("selectstart", (event) => event.preventDefault());
+    play.addEventListener("touchmove", (event) => {
+      if (event.target.closest("#crayons")) return;
+      event.preventDefault();
+    }, { passive: false });
+    play.addEventListener("gesturestart", (event) => event.preventDefault());
+
     document.querySelector("#back").addEventListener("click", closePage);
     undoBtn.addEventListener("click", () => {
       if (!current || current.stroke || current.undo.length === 0) return;
       current.colorCtx.putImageData(current.undo.pop(), 0, 0);
       updateUndo();
+    });
+
+    function hasPaint(page) {
+      const data = page.colorCtx.getImageData(0, 0, page.w, page.h).data;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] > 10) return true;
+      }
+      return false;
+    }
+
+    document.querySelector("#fresh").addEventListener("click", () => {
+      if (!current || current.stroke || !hasPaint(current)) return;
+      snapshot(current);
+      current.colorCtx.clearRect(0, 0, current.w, current.h);
+      current.mask = null;
+      current.groupId = 0;
+      current.stroke = null;
     });
 
     Promise.all(pictures.map(async ([url, name]) => {
